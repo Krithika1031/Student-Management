@@ -32,13 +32,13 @@ STUDIFY is a responsive student management application built using React. It pro
 1. Clone the repository:
 
    ```bash
-   git clone YOUR_REPOSITORY_URL
+   git clone git clone https://github.com/Krithika1031/Student-Management.git
    ```
 
 2. Navigate to the project directory:
 
    ```bash
-   cd STUDIFY-Student-Management
+   cd Student-Management
    ```
 
 3. Install dependencies:
