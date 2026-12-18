@@ -1,7 +1,6 @@
 import { useState } from 'react';
 
-function Students({ students, onDelete, onUpdate }) {
-
+function Students({ students, onDelete, onUpdate, showNotification }) {
     const [search, setSearch] = useState('');
     const [editingStudent, setEditingStudent] = useState(null);
 
@@ -14,52 +13,56 @@ function Students({ students, onDelete, onUpdate }) {
     });
 
     const filteredStudents = students.filter((student) =>
-        student.name.toLowerCase().includes(search.toLowerCase()) ||
-        student.email.toLowerCase().includes(search.toLowerCase())
+        (student.name || '').toLowerCase().includes(search.toLowerCase()) ||
+        (student.email || '').toLowerCase().includes(search.toLowerCase())
     );
 
     // OPEN EDIT FORM
     const handleEdit = (student) => {
-
         setEditingStudent(student);
-
         setFormData({
-            name: student.name,
-            email: student.email,
+            name: student.name || '',
+            email: student.email || '',
             phone: student.phone || '',
             course: student.course || '',
             year: student.year || student.yearOfStudy || ''
         });
-
     };
 
     // HANDLE INPUT CHANGES
     const handleChange = (e) => {
-
         setFormData({
             ...formData,
             [e.target.name]: e.target.value
         });
-
     };
 
-    // SAVE UPDATED DETAILS
-    const handleUpdate = (e) => {
-
+    // SAVE UPDATED DETAILS THROUGH THE BACKEND API
+    const handleUpdate = async (e) => {
         e.preventDefault();
 
-        onUpdate(editingStudent.id, formData);
+        try {
+            await onUpdate(editingStudent.id, formData);
+            setEditingStudent(null);
 
-        setEditingStudent(null);
+            if (showNotification) {
+                showNotification(
+                    'success',
+                    'Student details have been updated successfully!'
+                );
+            }
+        } catch (error) {
+            console.error('Update Error:', error);
 
+            if (showNotification) {
+                showNotification('error', error.message || 'Failed to update student.');
+            }
+        }
     };
 
     return (
-
         <div className="students-page">
-
             <div className="page-heading">
-
                 <div>
                     <p className="welcome-text">STUDENT DIRECTORY</p>
                     <h1>Students</h1>
@@ -69,28 +72,21 @@ function Students({ students, onDelete, onUpdate }) {
                 <div className="student-count">
                     {students.length} Students
                 </div>
-
             </div>
 
             {/* SEARCH */}
-
             <div className="search-container">
-
                 <input
                     type="text"
                     placeholder="🔍 Search by name or email..."
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
                 />
-
             </div>
 
             {/* STUDENT TABLE */}
-
             <div className="student-table-container">
-
                 <table className="student-table">
-
                     <thead>
                         <tr>
                             <th>Student Name</th>
@@ -103,31 +99,21 @@ function Students({ students, onDelete, onUpdate }) {
                     </thead>
 
                     <tbody>
-
                         {filteredStudents.length > 0 ? (
-
                             filteredStudents.map((student) => (
-
                                 <tr key={student.id}>
-
                                     <td>{student.name}</td>
-
                                     <td>{student.email}</td>
-
                                     <td>{student.phone || '—'}</td>
-
                                     <td>
                                         <span className="course-badge">
                                             {student.course}
                                         </span>
                                     </td>
-
                                     <td>
                                         {student.year || student.yearOfStudy || '—'}
                                     </td>
-
                                     <td>
-
                                         <button
                                             className="edit-button"
                                             onClick={() => handleEdit(student)}
@@ -141,15 +127,10 @@ function Students({ students, onDelete, onUpdate }) {
                                         >
                                             Delete
                                         </button>
-
                                     </td>
-
                                 </tr>
-
                             ))
-
                         ) : (
-
                             <tr>
                                 <td colSpan="6" className="no-results">
                                     {search
@@ -157,23 +138,15 @@ function Students({ students, onDelete, onUpdate }) {
                                         : 'No students registered yet.'}
                                 </td>
                             </tr>
-
                         )}
-
                     </tbody>
-
                 </table>
-
             </div>
 
             {/* EDIT STUDENT MODAL */}
-
             {editingStudent && (
-
                 <div className="modal-overlay">
-
                     <div className="modal-content">
-
                         <button
                             className="close-button"
                             onClick={() => setEditingStudent(null)}
@@ -182,7 +155,6 @@ function Students({ students, onDelete, onUpdate }) {
                         </button>
 
                         <div className="form-container">
-
                             <h2>Edit Student Details</h2>
 
                             <p className="form-description">
@@ -190,10 +162,8 @@ function Students({ students, onDelete, onUpdate }) {
                             </p>
 
                             <form onSubmit={handleUpdate}>
-
                                 <div className="form-group">
                                     <label>Full Name</label>
-
                                     <input
                                         type="text"
                                         name="name"
@@ -205,7 +175,6 @@ function Students({ students, onDelete, onUpdate }) {
 
                                 <div className="form-group">
                                     <label>Email Address</label>
-
                                     <input
                                         type="email"
                                         name="email"
@@ -217,7 +186,6 @@ function Students({ students, onDelete, onUpdate }) {
 
                                 <div className="form-group">
                                     <label>Phone Number</label>
-
                                     <input
                                         type="tel"
                                         name="phone"
@@ -228,7 +196,6 @@ function Students({ students, onDelete, onUpdate }) {
 
                                 <div className="form-group">
                                     <label>Course</label>
-
                                     <select
                                         name="course"
                                         value={formData.course}
@@ -245,7 +212,6 @@ function Students({ students, onDelete, onUpdate }) {
 
                                 <div className="form-group">
                                     <label>Year of Study</label>
-
                                     <select
                                         name="year"
                                         value={formData.year}
@@ -273,21 +239,13 @@ function Students({ students, onDelete, onUpdate }) {
                                 >
                                     Cancel
                                 </button>
-
                             </form>
-
                         </div>
-
                     </div>
-
                 </div>
-
             )}
-
         </div>
-
     );
-
 }
 
 export default Students;
