@@ -1,10 +1,6 @@
 import { useState } from 'react';
 
 function Students({ students, onDelete, onUpdate, showNotification }) {
-<<<<<<< HEAD
-=======
-
->>>>>>> 69ec19b (Connect STUDIFY frontend to cloud backend)
     const [search, setSearch] = useState('');
     const [editingStudent, setEditingStudent] = useState(null);
 
@@ -41,7 +37,6 @@ function Students({ students, onDelete, onUpdate, showNotification }) {
         });
     };
 
-<<<<<<< HEAD
     // SAVE UPDATED DETAILS THROUGH THE BACKEND API
     const handleUpdate = async (e) => {
         e.preventDefault();
@@ -49,14 +44,6 @@ function Students({ students, onDelete, onUpdate, showNotification }) {
         try {
             await onUpdate(editingStudent.id, formData);
             setEditingStudent(null);
-=======
-    // SAVE UPDATED DETAILS
-const handleUpdate = async (e) => {
-    e.preventDefault();
-
-    try {
-        await onUpdate(editingStudent.id, formData);
->>>>>>> 69ec19b (Connect STUDIFY frontend to cloud backend)
 
             if (showNotification) {
                 showNotification(
@@ -67,23 +54,11 @@ const handleUpdate = async (e) => {
         } catch (error) {
             console.error('Update Error:', error);
 
-<<<<<<< HEAD
             if (showNotification) {
                 showNotification('error', error.message || 'Failed to update student.');
             }
         }
     };
-=======
-        showNotification(
-            'success',
-            'Student details have been updated successfully!'
-        );
-
-    } catch (error) {
-        showNotification('error', error.message);
-    }
-};
->>>>>>> 69ec19b (Connect STUDIFY frontend to cloud backend)
 
     return (
         <div className="students-page">
