@@ -57,14 +57,24 @@ function StudentForm({ onClose, onAddStudent }) {
         return Object.keys(newErrors).length === 0;
     };
 
+<<<<<<< HEAD
     // Register student through the backend API
     const handleSubmit = async (e) => {
         e.preventDefault();
+=======
+    // Register student
+    // Register student through backend API
+// REGISTER STUDENT
+const handleSubmit = async (e) => {
 
-        if (!validateForm()) {
-            return;
-        }
+    e.preventDefault();
+>>>>>>> 69ec19b (Connect STUDIFY frontend to cloud backend)
 
+    if (!validateForm()) {
+        return;
+    }
+
+<<<<<<< HEAD
         const newStudent = {
             student_id: 'STU' + Date.now().toString().slice(-5),
             name: formData.name.trim(),
@@ -83,6 +93,28 @@ function StudentForm({ onClose, onAddStudent }) {
             console.error('Student registration failed:', error);
         }
     };
+=======
+    const newStudent = {
+        student_id: 'STU' + Date.now().toString().slice(-5),
+        ...formData,
+        name: formData.name.trim(),
+        email: formData.email.trim()
+    };
+
+    try {
+
+        await onAddStudent(newStudent);
+
+        onClose();
+
+    } catch (error) {
+
+        console.error('Registration Error:', error);
+
+    }
+
+};
+>>>>>>> 69ec19b (Connect STUDIFY frontend to cloud backend)
 
     return (
         <div className="form-container">

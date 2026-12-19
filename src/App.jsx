@@ -1,11 +1,35 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 
 import StudentForm from './components/StudentForm';
 import Students from './components/Students';
+import Notification from './components/Notification';
 
 import './App.css';
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 
 function App() {
+    // FETCH STUDENTS FROM BACKEND
+const fetchStudents = async () => {
+    try {
+        const response = await fetch(
+            `${API_URL}/api/students`
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.message || 'Failed to fetch students');
+        }
+
+        setStudents(data.students);
+
+    } catch (error) {
+        console.error('Error fetching students:', error);
+    }
+};
+useEffect(() => {
+    fetchStudents();
+}, []);
 
     // STATES
     const [activePage, setActivePage] = useState('dashboard');
@@ -13,50 +37,135 @@ function App() {
     const [students, setStudents] = useState([]);
 
 
-    // ADD STUDENT
-    const handleAddStudent = (student) => {
+    const [notification, setNotification] = useState(null);
 
-        const newStudent = {
-            ...student,
-            id: Date.now()
-        };
+const showNotification = (type, message) => {
+    setNotification({ type, message });
+};
 
-        setStudents((prevStudents) => [
-            ...prevStudents,
-            newStudent
-        ]);
-
-        setShowForm(false);
-
-    };
-
-
-    // DELETE STUDENT
-    const handleDeleteStudent = (id) => {
-
-        const confirmDelete = window.confirm(
-            'Are you sure you want to delete this student?'
+const closeNotification = () => {
+    setNotification(null);
+};
+    // ADD STUDENT THROUGH BACKEND API
+const handleAddStudent = async (student) => {
+    try {
+        const response = await fetch(
+            `${API_URL}/api/students`,
+            {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(student)
+            }
         );
 
-        if (confirmDelete) {
+        const data = await response.json();
 
-            setStudents((prevStudents) =>
-                prevStudents.filter((student) => student.id !== id)
-            );
+        if (!response.ok) {
+            if (response.status === 409) {
+                showNotification(
+                    'warning',
+                    'A student with this Student ID or email already exists.'
+                );
+            } else {
+                showNotification(
+                    'error',
+                    data.message || 'Student registration failed.'
+                );
+            }
 
+            throw new Error(data.message || 'Registration failed');
         }
 
-    };
-    const handleUpdateStudent = (id, updatedData) => {
+        await fetchStudents();
 
-    setStudents((prevStudents) =>
-        prevStudents.map((student) =>
-            student.id === id
-                ? { ...student, ...updatedData }
-                : student
-        )
-    );
+        showNotification(
+            'success',
+            'The student has been registered successfully!'
+        );
 
+    } catch (error) {
+        console.error('Registration Error:', error);
+        throw error;
+    }
+};
+   // DELETE STUDENT FROM DATABASE
+// DELETE STUDENT WITH CUSTOM CONFIRMATION
+const handleDeleteStudent = (id) => {
+
+    setNotification({
+        type: 'warning',
+        message: 'Are you sure you want to delete this student? This action cannot be undone.',
+        isConfirmation: true,
+
+        onConfirm: async () => {
+
+            setNotification(null);
+
+            try {
+
+                const response = await fetch(
+                    `${API_URL}/api/students/${id}`,
+                    {
+                        method: 'DELETE'
+                    }
+                );
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.message || 'Failed to delete student');
+                }
+
+                await fetchStudents();
+
+                showNotification(
+                    'success',
+                    'Student record has been deleted successfully!'
+                );
+
+            } catch (error) {
+
+                console.error('Delete Error:', error);
+
+                showNotification('error', error.message);
+
+            }
+
+        }
+    });
+
+};
+  // UPDATE STUDENT IN DATABASE
+// UPDATE STUDENT IN DATABASE
+const handleUpdateStudent = async (id, updatedData) => {
+    try {
+        const response = await fetch(
+            `${API_URL}/api/students/${id}`,
+            {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(updatedData)
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.message || 'Failed to update student');
+        }
+
+        await fetchStudents();
+
+        return true;
+
+    } catch (error) {
+        console.error('Update Error:', error);
+        throw error;
+    }
 };
 
 
@@ -158,6 +267,7 @@ function App() {
     students={students}
     onDelete={handleDeleteStudent}
     onUpdate={handleUpdateStudent}
+    showNotification={showNotification}
 />
 
 
@@ -448,6 +558,15 @@ function App() {
                 </div>
 
             )}
+  {notification && (
+    <Notification
+        type={notification.type}
+        message={notification.message}
+        onClose={closeNotification}
+        onConfirm={notification.onConfirm}
+        isConfirmation={notification.isConfirmation}
+    />
+)}
 
         </div>
 
